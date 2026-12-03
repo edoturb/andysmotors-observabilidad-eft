@@ -1,0 +1,82 @@
+# =============================================================================
+# prometheus.yml  ·  EFT ADY1103 · Caso AndysMotors
+# -----------------------------------------------------------------------------
+# Donde corre : EC2 de monitoreo ("ServerMonitoreo"), dentro del contenedor
+#               prom/prometheus, que monta este archivo en
+#               /etc/prometheus/prometheus.yml (solo lectura).
+# Que hace    : le dice a Prometheus QUE servicios consultar (targets) y CADA
+#               CUANTO. Prometheus usa modelo PULL: el va a buscar las metricas,
+#               las plataformas no se las envian.
+# Como se usa : reemplazar <IP_PRIVADA_APP> y <IP_PRIVADA_BORDE> por las IP
+#               privadas que entrega "terraform output". Se usan IP PRIVADAS
+#               porque el trafico viaja dentro de la VPC y no cambia cuando el
+#               Learner Lab reinicia (las IP publicas si cambian).
+# Nota        : setup-monitoreo.sh (infra/scripts) genera este mismo archivo ya
+#               con las IP reemplazadas; este es el modelo comentado.
+# =============================================================================
+
+global:
+  scrape_interval: 15s      # Cada 15 s se consulta cada target. Es suficiente para
+                            # SLO medidos en ventanas de minutos y evita guardar
+                            # muestras que no aportan (cada serie ocupa RAM y disco).
+  evaluation_interval: 15s  # Cada 15 s se evaluan las reglas de alerta (rule_files).
+
+# Reglas de alerta (ver alertas.yml). Se montan junto a este archivo.
+# Se dejan comentadas hasta confirmar los umbrales con el SLA del post-mortem.
+# rule_files:
+#   - /etc/prometheus/alertas.yml
+
+scrape_configs:
+
+  # --- 1. Prometheus se monitorea a si mismo --------------------------------
+  # Sirve para verificar que el propio servidor esta sano (up == 1).
+  - job_name: "prometheus"            # Nombre logico: aparece como label job="prometheus"
+    static_configs:
+      - targets: ["localhost:9090"]   # Puerto por defecto de Prometheus
+
+  # --- 2. Plataformas de negocio de AndysMotors -----------------------------
+  # Cada plataforma expone /metrics en su puerto (metrica de la aplicacion:
+  # peticiones, latencias, contadores de negocio que inyecta el script).
+  - job_name: "andys-plataformas"
+    metrics_path: /metrics            # Ruta HTTP donde cada servicio publica sus metricas
+    static_configs:
+      - targets:
+          - "<IP_PRIVADA_APP>:8081"   # web    -> sitio publico de consulta y agendamiento
+          - "<IP_PRIVADA_APP>:8082"   # stock  -> consulta de stock de vehiculos
+          - "<IP_PRIVADA_APP>:8083"   # agenda -> agendamiento de visitas
+          - "<IP_PRIVADA_APP>:8084"   # crm    -> clientes y oportunidades
+          - "<IP_PRIVADA_APP>:8085"   # pagos  -> pagos y proveedor externo
+          - "<IP_PRIVADA_APP>:8086"   # gateway -> proveedor externo de autorizacion de pagos
+        labels:
+          sistema: "andys-motors"     # Label extra para filtrar todo el caso. No se llama "servicio": las apps ya exponen esa etiqueta (web, stock, agenda, crm, pagos, gateway)
+
+  # --- 3. Balanceador HAProxy (borde) ---------------------------------------
+  # Metricas de la entrada publica: sesiones, errores 5xx, tiempos de respuesta.
+  - job_name: "haproxy"
+    static_configs:
+      - targets: ["<IP_PRIVADA_BORDE>:8404"]
+        labels:
+          rol: "borde"
+
+  # --- 4. Node Exporter: metricas del SERVIDOR (infraestructura) ------------
+  # CPU, memoria, disco y red de la instancia EC2. Es el "exporter" que traduce
+  # el sistema operativo a metricas que Prometheus entiende.
+  - job_name: "node-exporter"
+    static_configs:
+      - targets:
+          - "<IP_PRIVADA_APP>:9100"
+          - "<IP_PRIVADA_BORDE>:9100"
+
+  # --- 5. Postgres Exporter: metricas de la base de datos -------------------
+  - job_name: "postgres-exporter"
+    static_configs:
+      - targets: ["<IP_PRIVADA_APP>:9187"]
+
+# -----------------------------------------------------------------------------
+# Rotacion y retencion de datos (IL 2.1)
+# -----------------------------------------------------------------------------
+# La retencion NO se define en este archivo: se pasa como FLAG al arrancar el
+# contenedor de Prometheus (ver exporters-y-contenedores.md):
+#   --storage.tsdb.retention.time=15d   # borra datos con mas de 15 dias
+#   --storage.tsdb.retention.size=5GB   # o cuando el TSDB supera 5 GB (lo que ocurra antes)
+# Se acota para no llenar el disco de la instancia del Learner Lab.

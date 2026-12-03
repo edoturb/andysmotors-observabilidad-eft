@@ -1,0 +1,59 @@
+=== Auditoria de etiquetado FinOps - AndysMotors ===
+Region: us-east-1 | Fecha: 2026-12-03T04:42:36Z
+Claves obligatorias: Entorno Responsable CentroDeCostos Proyecto Plataforma
+
+RECURSO (ARN)                                                          Entorno    Responsable  CentroDeCostos     Proyecto   Plataforma       CUMPLE
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+arn:aws:ec2:us-east-1:594920553471:security-group-rule/sgr-015f40ba3   laboratorio edua.urbina@ CC-INFRAESTRUCTURA andys-motors borde            CUMPLE
+arn:aws:ec2:us-east-1:594920553471:security-group-rule/sgr-0d2a51564   laboratorio edua.urbina@ CC-INFRAESTRUCTURA andys-motors multi-plataforma CUMPLE
+arn:aws:ec2:us-east-1:594920553471:security-group-rule/sgr-0dff9a469   laboratorio edua.urbina@ CC-INFRAESTRUCTURA andys-motors multi-plataforma CUMPLE
+arn:aws:ec2:us-east-1:594920553471:security-group-rule/sgr-088492597   laboratorio edua.urbina@ CC-INFRAESTRUCTURA andys-motors multi-plataforma CUMPLE
+arn:aws:ec2:us-east-1:594920553471:security-group-rule/sgr-0a2f989c7   laboratorio edua.urbina@ CC-INFRAESTRUCTURA andys-motors multi-plataforma CUMPLE
+arn:aws:ec2:us-east-1:594920553471:security-group/sg-0947c6e31a6e8fa   laboratorio edua.urbina@ CC-INFRAESTRUCTURA andys-motors multi-plataforma CUMPLE
+arn:aws:ec2:us-east-1:594920553471:security-group-rule/sgr-0d340f9a4   laboratorio edua.urbina@ CC-INFRAESTRUCTURA andys-motors borde            CUMPLE
+arn:aws:ec2:us-east-1:594920553471:security-group/sg-00b34bf270603ba   laboratorio edua.urbina@ CC-INFRAESTRUCTURA andys-motors base-de-datos    CUMPLE
+arn:aws:ec2:us-east-1:594920553471:security-group-rule/sgr-0b3b57a39   laboratorio edua.urbina@ CC-INFRAESTRUCTURA andys-motors borde            CUMPLE
+arn:aws:ec2:us-east-1:594920553471:security-group-rule/sgr-096f2cdd9   laboratorio edua.urbina@ CC-INFRAESTRUCTURA andys-motors multi-plataforma CUMPLE
+arn:aws:ec2:us-east-1:594920553471:security-group-rule/sgr-008c0db29   laboratorio edua.urbina@ CC-INFRAESTRUCTURA andys-motors base-de-datos    CUMPLE
+arn:aws:ec2:us-east-1:594920553471:security-group-rule/sgr-08175cf41   laboratorio edua.urbina@ CC-INFRAESTRUCTURA andys-motors multi-plataforma CUMPLE
+arn:aws:ec2:us-east-1:594920553471:security-group-rule/sgr-0601d922b   laboratorio edua.urbina@ CC-INFRAESTRUCTURA andys-motors multi-plataforma CUMPLE
+arn:aws:cloudwatch::594920553471:dashboard/AndysMotors-Incidente-Uni   laboratorio edua.urbina@ CC-OBSERVABILIDAD  andys-motors observabilidad   CUMPLE
+arn:aws:ec2:us-east-1:594920553471:security-group-rule/sgr-0ce468d47   laboratorio edua.urbina@ CC-OBSERVABILIDAD  andys-motors observabilidad   CUMPLE
+arn:aws:ec2:us-east-1:594920553471:security-group-rule/sgr-0d155490c   laboratorio edua.urbina@ CC-INFRAESTRUCTURA andys-motors multi-plataforma CUMPLE
+arn:aws:logs:us-east-1:594920553471:log-group:/andysmotors/plataform   laboratorio edua.urbina@ CC-OBSERVABILIDAD  andys-motors observabilidad   CUMPLE
+arn:aws:ec2:us-east-1:594920553471:security-group-rule/sgr-0bda85114   laboratorio edua.urbina@ CC-INFRAESTRUCTURA andys-motors multi-plataforma CUMPLE
+arn:aws:ec2:us-east-1:594920553471:security-group-rule/sgr-0c8f78531   laboratorio edua.urbina@ CC-INFRAESTRUCTURA andys-motors borde            CUMPLE
+arn:aws:ec2:us-east-1:594920553471:security-group/sg-064f75ebbf7513f   laboratorio edua.urbina@ CC-INFRAESTRUCTURA andys-motors borde            CUMPLE
+arn:aws:ec2:us-east-1:594920553471:security-group-rule/sgr-06567062e   laboratorio edua.urbina@ CC-INFRAESTRUCTURA andys-motors multi-plataforma CUMPLE
+arn:aws:ec2:us-east-1:594920553471:security-group-rule/sgr-09089aadc   laboratorio edua.urbina@ CC-OBSERVABILIDAD  andys-motors observabilidad   CUMPLE
+arn:aws:ec2:us-east-1:594920553471:volume/vol-04a74ce10a9689d67        laboratorio edua.urbina@ CC-INFRAESTRUCTURA andys-motors borde            CUMPLE
+arn:aws:sns:us-east-1:594920553471:andysmotors-eft-alertas             laboratorio edua.urbina@ CC-OBSERVABILIDAD  andys-motors observabilidad   CUMPLE
+arn:aws:ec2:us-east-1:594920553471:instance/i-0a1d2c58194b8b2cf        laboratorio edua.urbina@ CC-OBSERVABILIDAD  andys-motors observabilidad   CUMPLE
+arn:aws:ec2:us-east-1:594920553471:security-group-rule/sgr-03eae9dec   laboratorio edua.urbina@ CC-INFRAESTRUCTURA andys-motors multi-plataforma CUMPLE
+arn:aws:ec2:us-east-1:594920553471:security-group-rule/sgr-01da7d851   laboratorio edua.urbina@ CC-INFRAESTRUCTURA andys-motors borde            CUMPLE
+arn:aws:ec2:us-east-1:594920553471:instance/i-0e59968204021d734        laboratorio edua.urbina@ CC-INFRAESTRUCTURA andys-motors borde            CUMPLE
+arn:aws:ec2:us-east-1:594920553471:instance/i-0d817b80051fcdc5f        laboratorio edua.urbina@ CC-OPERACIONES     andys-motors multi-plataforma CUMPLE
+arn:aws:ec2:us-east-1:594920553471:security-group-rule/sgr-0da571ed6   laboratorio edua.urbina@ CC-INFRAESTRUCTURA andys-motors multi-plataforma CUMPLE
+arn:aws:ec2:us-east-1:594920553471:security-group-rule/sgr-0806000b7   laboratorio edua.urbina@ CC-INFRAESTRUCTURA andys-motors multi-plataforma CUMPLE
+arn:aws:ec2:us-east-1:594920553471:volume/vol-04cce53b7642795fa        laboratorio edua.urbina@ CC-OBSERVABILIDAD  andys-motors observabilidad   CUMPLE
+arn:aws:ec2:us-east-1:594920553471:security-group-rule/sgr-0b08682b7   laboratorio edua.urbina@ CC-INFRAESTRUCTURA andys-motors base-de-datos    CUMPLE
+arn:aws:ec2:us-east-1:594920553471:security-group-rule/sgr-0f3292ced   laboratorio edua.urbina@ CC-INFRAESTRUCTURA andys-motors multi-plataforma CUMPLE
+arn:aws:ec2:us-east-1:594920553471:security-group-rule/sgr-012661cbd   laboratorio edua.urbina@ CC-INFRAESTRUCTURA andys-motors multi-plataforma CUMPLE
+arn:aws:ec2:us-east-1:594920553471:security-group-rule/sgr-02a7e81a8   laboratorio edua.urbina@ CC-INFRAESTRUCTURA andys-motors borde            CUMPLE
+arn:aws:cloudwatch:us-east-1:594920553471:alarm:AndysMotors-Agendami   laboratorio edua.urbina@ CC-OBSERVABILIDAD  andys-motors observabilidad   CUMPLE
+arn:aws:ec2:us-east-1:594920553471:security-group-rule/sgr-09c8044c5   laboratorio edua.urbina@ CC-OBSERVABILIDAD  andys-motors observabilidad   CUMPLE
+arn:aws:ec2:us-east-1:594920553471:security-group-rule/sgr-0da699dfd   laboratorio edua.urbina@ CC-INFRAESTRUCTURA andys-motors multi-plataforma CUMPLE
+arn:aws:ec2:us-east-1:594920553471:security-group-rule/sgr-028f0b99b   laboratorio edua.urbina@ CC-INFRAESTRUCTURA andys-motors multi-plataforma CUMPLE
+arn:aws:ec2:us-east-1:594920553471:security-group-rule/sgr-0d6ec7628   laboratorio edua.urbina@ CC-INFRAESTRUCTURA andys-motors multi-plataforma CUMPLE
+arn:aws:ec2:us-east-1:594920553471:security-group-rule/sgr-06f1a9cd1   laboratorio edua.urbina@ CC-INFRAESTRUCTURA andys-motors borde            CUMPLE
+arn:aws:ec2:us-east-1:594920553471:security-group-rule/sgr-0b3b3a3c7   laboratorio edua.urbina@ CC-INFRAESTRUCTURA andys-motors multi-plataforma CUMPLE
+arn:aws:ec2:us-east-1:594920553471:security-group-rule/sgr-052d45b6c   laboratorio edua.urbina@ CC-INFRAESTRUCTURA andys-motors base-de-datos    CUMPLE
+arn:aws:ec2:us-east-1:594920553471:security-group/sg-0ae1d16900c043f   laboratorio edua.urbina@ CC-OBSERVABILIDAD  andys-motors observabilidad   CUMPLE
+arn:aws:ec2:us-east-1:594920553471:security-group-rule/sgr-0e4e35ab1   laboratorio edua.urbina@ CC-OBSERVABILIDAD  andys-motors observabilidad   CUMPLE
+arn:aws:ec2:us-east-1:594920553471:security-group-rule/sgr-0826c7787   laboratorio edua.urbina@ CC-INFRAESTRUCTURA andys-motors multi-plataforma CUMPLE
+arn:aws:ec2:us-east-1:594920553471:volume/vol-0f4ca324eff3a45c9        laboratorio edua.urbina@ CC-OPERACIONES     andys-motors multi-plataforma CUMPLE
+
+=== Resumen ===
+Total de recursos revisados: 48
+Recursos que CUMPLEN la taxonomia completa: 48
+Recursos que NO cumplen (incompletos): 0

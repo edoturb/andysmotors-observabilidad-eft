@@ -1,0 +1,13 @@
+{
+  "name": "andysmotors-finops-metricas",
+  "version": "1.0.0",
+  "description": "EP4 ADY1103 - Script de inyeccion de metricas de negocio de AndysMotors a un namespace propio de CloudWatch, via AWS SDK v3.",
+  "private": true,
+  "main": "publicar-metricas.js",
+  "scripts": {
+    "start": "node publicar-metricas.js"
+  },
+  "dependencies": {
+    "@aws-sdk/client-cloudwatch": "^3.700.0"
+  }
+}

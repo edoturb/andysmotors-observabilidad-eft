@@ -1,0 +1,98 @@
+{
+  "_comentario_1": "EP4 ADY1103 - Propuesta de politica preventiva de etiquetado para AndysMotors.",
+  "_comentario_2": "Este archivo documenta DOS artefactos distintos, exigidos ambos por la pauta: (A) una Tag Policy de AWS Organizations, y (B) una Service Control Policy (SCP) equivalente que SI se puede razonar como regla de Deny. Ninguno de los dos se puede activar dentro de AWS Academy Learner Lab: ambos viven en AWS Organizations, servicio al que el Learner Lab no da acceso (la cuenta del estudiante es una cuenta miembro administrada por Academy, sin permisos de organizacion). Se entregan como PROPUESTA para una cuenta real, tal como pide el enunciado.",
+
+  "A_tag_policy": {
+    "_que_es": "Una Tag Policy de AWS Organizations no bloquea la creacion de recursos: estandariza los VALORES permitidos para una clave de etiqueta y reporta (en AWS Config / Tag Policies compliance) los recursos que no cumplen. Se adjunta como ejemplo de la clave CentroDeCostos.",
+    "tags": {
+      "CentroDeCostos": {
+        "tag_key": {
+          "@@assign": "CentroDeCostos"
+        },
+        "tag_value": {
+          "@@assign": [
+            "CC-OBSERVABILIDAD",
+            "CC-COMERCIAL",
+            "CC-OPERACIONES",
+            "CC-INFRAESTRUCTURA"
+          ]
+        },
+        "enforced_for": {
+          "@@assign": [
+            "ec2:instance",
+            "logs:log-group",
+            "cloudwatch:alarm",
+            "sns:topic"
+          ]
+        }
+      }
+    }
+  },
+
+  "B_service_control_policy_propuesta": {
+    "_que_es": "Una SCP SI puede bloquear (Deny) la accion antes de que ocurra. Esta propuesta impide crear una instancia EC2 o publicar una metrica personalizada si la solicitud no incluye la etiqueta CentroDeCostos con un valor de la lista permitida.",
+    "Version": "2012-10-17",
+    "Statement": [
+      {
+        "Sid": "DenyEC2SinCentroDeCostos",
+        "Effect": "Deny",
+        "Action": [
+          "ec2:RunInstances"
+        ],
+        "Resource": "arn:aws:ec2:*:*:instance/*",
+        "Condition": {
+          "Null": {
+            "aws:RequestTag/CentroDeCostos": "true"
+          }
+        }
+      },
+      {
+        "Sid": "DenyEC2ConCentroDeCostosInvalido",
+        "Effect": "Deny",
+        "Action": [
+          "ec2:RunInstances"
+        ],
+        "Resource": "arn:aws:ec2:*:*:instance/*",
+        "Condition": {
+          "StringNotEquals": {
+            "aws:RequestTag/CentroDeCostos": [
+              "CC-OBSERVABILIDAD",
+              "CC-COMERCIAL",
+              "CC-OPERACIONES",
+              "CC-INFRAESTRUCTURA"
+            ]
+          }
+        }
+      },
+      {
+        "Sid": "DenyPutMetricDataFueraDelNamespacePropio",
+        "Effect": "Deny",
+        "Action": [
+          "cloudwatch:PutMetricData"
+        ],
+        "NotResource": "*",
+        "Condition": {
+          "StringNotEquals": {
+            "cloudwatch:namespace": [
+              "AndysMotors/Negocio",
+              "AndysMotors",
+              "CWAgent"
+            ]
+          }
+        },
+        "_nota": "cloudwatch:PutMetricData no admite Resource especifico (es una API a nivel de cuenta); el control real de namespace se hace a nivel de politica de IAM del rol que ejecuta el script (ver finops/metrics/README.md), no de SCP. Esta regla se deja documentada como la intencion equivalente a nivel de organizacion."
+      }
+    ]
+  },
+
+  "C_proceso_activacion_cost_allocation_tags": {
+    "_nota": "No disponible en Learner Lab (restriccion explicita del enunciado): la consola de Billing esta deshabilitada para cuentas de estudiante. Se documenta el proceso para una cuenta real, tal como pide la pauta.",
+    "pasos": [
+      "1. Iniciar sesion como el usuario root de la cuenta de pagos (payer account), o un usuario IAM con el permiso billing:*  sobre Cost Allocation Tags.",
+      "2. Ir a Billing and Cost Management > Cost Allocation Tags.",
+      "3. En la pestania 'Etiquetas definidas por el usuario' (User-Defined Cost Allocation Tags), localizar las 5 claves de esta taxonomia (Entorno, Responsable, CentroDeCostos, Proyecto, Plataforma): apareceran automaticamente en la lista una vez que al menos un recurso facturable las use.",
+      "4. Seleccionar las 5 claves y presionar 'Activar'. AWS tarda hasta 24 horas en empezar a incluirlas en el detalle de costos (Cost Explorer y el Cost and Usage Report).",
+      "5. A partir de ahi, Cost Explorer permite agrupar ('Group by') el gasto por cualquiera de esas 5 claves, lo que habilita el showback/chargeback descrito en la conclusion del informe (seccion 8)."
+    ]
+  }
+}

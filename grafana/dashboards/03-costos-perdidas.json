@@ -1,0 +1,590 @@
+{
+  "dashboard": {
+    "uid": "andys-costos",
+    "title": "Andys Motors - Costos y Perdidas",
+    "tags": [
+      "eft",
+      "ejecutivo",
+      "finops"
+    ],
+    "timezone": "browser",
+    "schemaVersion": 39,
+    "refresh": "10s",
+    "time": {
+      "from": "now-30m",
+      "to": "now"
+    },
+    "panels": [
+      {
+        "id": 19,
+        "type": "stat",
+        "title": "Perdida estimada en el periodo seleccionado (CLP)",
+        "description": "Agenda: no guardados x $279.720. CRM: sin cliente x $186.480. Pagos: fallidos sobre 8 % (4 % normal + margen de ruido de la simulacion) x 22 % abandono x $1.132.200 (post-mortem 4.2/4.3).",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "__DS_UID__"
+        },
+        "gridPos": {
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 5
+        },
+        "targets": [
+          {
+            "datasource": {
+              "type": "prometheus",
+              "uid": "__DS_UID__"
+            },
+            "expr": "clamp_min((((sum(increase(agendamientos_solicitados_total[$__range])) or vector(0)) - (sum(increase(agendamientos_confirmados_total[$__range])) or vector(0))) * 279720) + (((sum(increase(oportunidades_creadas_total[$__range])) or vector(0)) - (sum(increase(oportunidades_vinculadas_total[$__range])) or vector(0))) * 186480) + (clamp_min((sum(increase(pagos_total{resultado!=\"aprobado\"}[$__range])) or vector(0)) - 0.08 * (sum(increase(pagos_total[$__range])) or vector(0)), 0) * 0.22 * 1132200), 0)",
+            "legendFormat": "",
+            "refId": "A",
+            "instant": true,
+            "range": false
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "suffix: CLP",
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "value": null,
+                  "color": "green"
+                },
+                {
+                  "value": 1000000,
+                  "color": "yellow"
+                },
+                {
+                  "value": 10000000,
+                  "color": "red"
+                }
+              ]
+            },
+            "color": {
+              "mode": "thresholds"
+            },
+            "decimals": 0
+          },
+          "overrides": []
+        },
+        "options": {
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "fields": "",
+            "values": false
+          },
+          "colorMode": "background",
+          "graphMode": "area",
+          "textMode": "value"
+        }
+      },
+      {
+        "id": 20,
+        "type": "stat",
+        "title": "Perdida por minuto en este instante (CLP/min)",
+        "description": "Responde la pregunta que nadie podia contestar el 14 de noviembre: cuanto dinero perdemos por minuto.",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "__DS_UID__"
+        },
+        "gridPos": {
+          "x": 8,
+          "y": 0,
+          "w": 8,
+          "h": 5
+        },
+        "targets": [
+          {
+            "datasource": {
+              "type": "prometheus",
+              "uid": "__DS_UID__"
+            },
+            "expr": "clamp_min(((((sum(increase(agendamientos_solicitados_total[5m])) or vector(0)) - (sum(increase(agendamientos_confirmados_total[5m])) or vector(0))) * 279720) + (((sum(increase(oportunidades_creadas_total[5m])) or vector(0)) - (sum(increase(oportunidades_vinculadas_total[5m])) or vector(0))) * 186480) + (clamp_min((sum(increase(pagos_total{resultado!=\"aprobado\"}[5m])) or vector(0)) - 0.08 * (sum(increase(pagos_total[5m])) or vector(0)), 0) * 0.22 * 1132200)) / 5, 0)",
+            "legendFormat": "",
+            "refId": "A",
+            "instant": true,
+            "range": false
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "suffix: CLP",
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "value": null,
+                  "color": "green"
+                },
+                {
+                  "value": 50000,
+                  "color": "yellow"
+                },
+                {
+                  "value": 200000,
+                  "color": "red"
+                }
+              ]
+            },
+            "color": {
+              "mode": "thresholds"
+            },
+            "decimals": 0
+          },
+          "overrides": []
+        },
+        "options": {
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "fields": "",
+            "values": false
+          },
+          "colorMode": "background",
+          "graphMode": "area",
+          "textMode": "value"
+        }
+      },
+      {
+        "id": 21,
+        "type": "stat",
+        "title": "Costo mensual estimado de la observabilidad (CLP)",
+        "description": "Instancia de monitoreo + CloudWatch (logs, 4 metricas, alarma, dashboard). Detalle en la proyeccion financiera.",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "__DS_UID__"
+        },
+        "gridPos": {
+          "x": 16,
+          "y": 0,
+          "w": 8,
+          "h": 5
+        },
+        "targets": [
+          {
+            "datasource": {
+              "type": "prometheus",
+              "uid": "__DS_UID__"
+            },
+            "expr": "vector(39753)",
+            "legendFormat": "",
+            "refId": "A",
+            "instant": true,
+            "range": false
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "suffix: CLP",
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "value": null,
+                  "color": "blue"
+                }
+              ]
+            },
+            "color": {
+              "mode": "thresholds"
+            },
+            "decimals": 0
+          },
+          "overrides": []
+        },
+        "options": {
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "fields": "",
+            "values": false
+          },
+          "colorMode": "background",
+          "graphMode": "area",
+          "textMode": "value"
+        }
+      },
+      {
+        "id": 22,
+        "type": "timeseries",
+        "title": "Perdida estimada cada 5 minutos por causa (CLP)",
+        "description": "Se activa con agenda_silenciosa, crm_huerfano y gateway_rechazos.",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "__DS_UID__"
+        },
+        "gridPos": {
+          "x": 0,
+          "y": 5,
+          "w": 16,
+          "h": 9
+        },
+        "targets": [
+          {
+            "datasource": {
+              "type": "prometheus",
+              "uid": "__DS_UID__"
+            },
+            "expr": "clamp_min((((sum(increase(agendamientos_solicitados_total[5m])) or vector(0)) - (sum(increase(agendamientos_confirmados_total[5m])) or vector(0))) * 279720), 0)",
+            "legendFormat": "Agenda (agendamientos no guardados)",
+            "refId": "A",
+            "instant": false,
+            "range": true
+          },
+          {
+            "datasource": {
+              "type": "prometheus",
+              "uid": "__DS_UID__"
+            },
+            "expr": "clamp_min((((sum(increase(oportunidades_creadas_total[5m])) or vector(0)) - (sum(increase(oportunidades_vinculadas_total[5m])) or vector(0))) * 186480), 0)",
+            "legendFormat": "CRM (oportunidades sin cliente)",
+            "refId": "B",
+            "instant": false,
+            "range": true
+          },
+          {
+            "datasource": {
+              "type": "prometheus",
+              "uid": "__DS_UID__"
+            },
+            "expr": "clamp_min((clamp_min((sum(increase(pagos_total{resultado!=\"aprobado\"}[5m])) or vector(0)) - 0.08 * (sum(increase(pagos_total[5m])) or vector(0)), 0) * 0.22 * 1132200), 0)",
+            "legendFormat": "Pagos (rechazos sobre lo normal)",
+            "refId": "C",
+            "instant": false,
+            "range": true
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "suffix: CLP",
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "value": null,
+                  "color": "green"
+                }
+              ]
+            },
+            "color": {
+              "mode": "palette-classic"
+            },
+            "min": 0,
+            "custom": {
+              "drawStyle": "bars",
+              "lineWidth": 2,
+              "fillOpacity": 70,
+              "showPoints": "never",
+              "axisLabel": "CLP / 5 min",
+              "thresholdsStyle": {
+                "mode": "off"
+              },
+              "stacking": {
+                "mode": "normal"
+              }
+            }
+          },
+          "overrides": []
+        },
+        "options": {
+          "legend": {
+            "displayMode": "table",
+            "placement": "bottom",
+            "calcs": [
+              "lastNotNull",
+              "max"
+            ]
+          },
+          "tooltip": {
+            "mode": "multi"
+          }
+        }
+      },
+      {
+        "id": 23,
+        "type": "piechart",
+        "title": "De donde viene la perdida del periodo (CLP)",
+        "description": "Composicion de la perdida por causa.",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "__DS_UID__"
+        },
+        "gridPos": {
+          "x": 16,
+          "y": 5,
+          "w": 8,
+          "h": 9
+        },
+        "targets": [
+          {
+            "datasource": {
+              "type": "prometheus",
+              "uid": "__DS_UID__"
+            },
+            "expr": "clamp_min((((sum(increase(agendamientos_solicitados_total[$__range])) or vector(0)) - (sum(increase(agendamientos_confirmados_total[$__range])) or vector(0))) * 279720), 0)",
+            "legendFormat": "Agenda",
+            "refId": "A",
+            "instant": true,
+            "range": false
+          },
+          {
+            "datasource": {
+              "type": "prometheus",
+              "uid": "__DS_UID__"
+            },
+            "expr": "clamp_min((((sum(increase(oportunidades_creadas_total[$__range])) or vector(0)) - (sum(increase(oportunidades_vinculadas_total[$__range])) or vector(0))) * 186480), 0)",
+            "legendFormat": "CRM",
+            "refId": "B",
+            "instant": true,
+            "range": false
+          },
+          {
+            "datasource": {
+              "type": "prometheus",
+              "uid": "__DS_UID__"
+            },
+            "expr": "clamp_min((clamp_min((sum(increase(pagos_total{resultado!=\"aprobado\"}[$__range])) or vector(0)) - 0.08 * (sum(increase(pagos_total[$__range])) or vector(0)), 0) * 0.22 * 1132200), 0)",
+            "legendFormat": "Pagos",
+            "refId": "C",
+            "instant": true,
+            "range": false
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "suffix: CLP",
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "value": null,
+                  "color": "green"
+                }
+              ]
+            },
+            "color": {
+              "mode": "palette-classic"
+            }
+          },
+          "overrides": []
+        },
+        "options": {
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ]
+          },
+          "legend": {
+            "displayMode": "table",
+            "placement": "bottom",
+            "values": [
+              "value",
+              "percent"
+            ]
+          },
+          "pieType": "donut"
+        }
+      },
+      {
+        "id": 24,
+        "type": "stat",
+        "title": "Perdida real del incidente INC-2026-1114 (CLP)",
+        "description": "Post-mortem 4.3: impacto directo total.",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "__DS_UID__"
+        },
+        "gridPos": {
+          "x": 0,
+          "y": 14,
+          "w": 8,
+          "h": 5
+        },
+        "targets": [
+          {
+            "datasource": {
+              "type": "prometheus",
+              "uid": "__DS_UID__"
+            },
+            "expr": "vector(154843440)",
+            "legendFormat": "",
+            "refId": "A",
+            "instant": true,
+            "range": false
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "suffix: CLP",
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "value": null,
+                  "color": "red"
+                }
+              ]
+            },
+            "color": {
+              "mode": "thresholds"
+            },
+            "decimals": 0
+          },
+          "overrides": []
+        },
+        "options": {
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "fields": "",
+            "values": false
+          },
+          "colorMode": "background",
+          "graphMode": "area",
+          "textMode": "value"
+        }
+      },
+      {
+        "id": 25,
+        "type": "stat",
+        "title": "Costo anual de observar (CLP)",
+        "description": "Costo mensual x 12.",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "__DS_UID__"
+        },
+        "gridPos": {
+          "x": 8,
+          "y": 14,
+          "w": 8,
+          "h": 5
+        },
+        "targets": [
+          {
+            "datasource": {
+              "type": "prometheus",
+              "uid": "__DS_UID__"
+            },
+            "expr": "vector(39753 * 12)",
+            "legendFormat": "",
+            "refId": "A",
+            "instant": true,
+            "range": false
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "suffix: CLP",
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "value": null,
+                  "color": "blue"
+                }
+              ]
+            },
+            "color": {
+              "mode": "thresholds"
+            },
+            "decimals": 0
+          },
+          "overrides": []
+        },
+        "options": {
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "fields": "",
+            "values": false
+          },
+          "colorMode": "background",
+          "graphMode": "area",
+          "textMode": "value"
+        }
+      },
+      {
+        "id": 26,
+        "type": "gauge",
+        "title": "Perdida del incidente por cada peso invertido en observar (x)",
+        "description": "Mientras mas alto, mas se justifica la inversion. Verde = la perdida de un solo incidente supera 10 veces el costo anual.",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "__DS_UID__"
+        },
+        "gridPos": {
+          "x": 16,
+          "y": 14,
+          "w": 8,
+          "h": 5
+        },
+        "targets": [
+          {
+            "datasource": {
+              "type": "prometheus",
+              "uid": "__DS_UID__"
+            },
+            "expr": "vector(154843440) / vector(39753 * 12)",
+            "legendFormat": "",
+            "refId": "A",
+            "instant": true,
+            "range": false
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "short",
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "value": null,
+                  "color": "red"
+                },
+                {
+                  "value": 1,
+                  "color": "yellow"
+                },
+                {
+                  "value": 10,
+                  "color": "green"
+                }
+              ]
+            },
+            "color": {
+              "mode": "thresholds"
+            },
+            "min": 0,
+            "max": 600,
+            "decimals": 0
+          },
+          "overrides": []
+        },
+        "options": {
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "fields": "",
+            "values": false
+          },
+          "showThresholdLabels": true,
+          "showThresholdMarkers": true
+        }
+      }
+    ],
+    "editable": true,
+    "id": null,
+    "version": 0
+  },
+  "overwrite": true
+}

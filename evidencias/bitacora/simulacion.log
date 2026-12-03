@@ -1,0 +1,63 @@
+nohup: ignoring input
+========================================================================
+ INC-2026-1114 - Sabado de agendas fantasma - Andys Motors
+========================================================================
+ Plan del incidente (velocidad x12: 1 min real = 12 min del incidente)
+
+      real  incidente  tipo      escenario          accion
+     0.0min      09:00  hito                              Abren las sucursales. Comienza la Feria de Usados Certificados
+     6.0min      10:12  escenario agenda_silenciosa  ON   Despliegue de Agenda 2.3.0: responde 201 sin guardar
+     7.5min      10:30  trafico                           Correo masivo de la campana: el trafico sube
+    10.4min      11:05  escenario db_lenta           ON   Reporte de Marketing sin indice en la BD primaria
+    13.3min      11:40  escenario gateway_lento      ON   El proveedor externo de pagos se satura
+    15.8min      12:10  escenario crm_huerfano       ON   Se desactiva la vinculacion cliente-oportunidad
+    17.5min      12:30  escenario gateway_rechazos   ON   El antifraude del proveedor rechaza ~45%
+    18.8min      12:45  hito                              Las cajas reportan pagos lentos. Ticket P3 sin escalar
+    21.7min      13:20  hito                              DETECCION: la sucursal Maipu reporta clientes sin agenda
+    22.9min      13:35  hito                              Se declara Nivel 1 y se abre la sala de crisis
+    24.2min      13:50  escenario db_lenta           OFF  Se cancela el reporte de Marketing
+    25.4min      14:05  escenario gateway_lento      OFF  El proveedor redistribuye su carga
+    26.7min      14:20  escenario gateway_rechazos   OFF  El proveedor ajusta su regla antifraude
+    27.9min      14:35  escenario crm_huerfano       OFF  Se reactiva la vinculacion del CRM
+    29.2min      14:50  escenario agenda_silenciosa  OFF  Rollback de Agenda a 2.2.4
+    30.8min      15:10  hito                              Cierre del incidente
+
+ Duracion total: 30.8 minutos reales
+========================================================================
+ Verificando el entorno...
+   sitio publico  http://172.31.16.201         HTTP 200
+   stock          localhost:8082               ok
+   agenda         localhost:8083               ok
+   crm            localhost:8084               ok
+   pagos          localhost:8085               ok
+   gateway        localhost:8086               ok
+ Partiendo desde un entorno limpio (todos los escenarios apagados).
+ Bitacora: /home/ec2-user/evidencias/bitacora_incidente_20261203-033655.csv
+ Corta con Ctrl+C en cualquier momento: se apagan todas las fallas.
+
+ Trafico base lanzado (6 req/s en peak). Log: /home/ec2-user/evidencias/trafico_base_20261203-033655.log
+
+  03:36:55  [09:00]  hito                              Abren las sucursales. Comienza la Feria de Usados Certificados
+  03:42:56  [10:12]  escenario agenda_silenciosa  ON   Despliegue de Agenda 2.3.0: responde 201 sin guardar  -> agenda=ok
+  03:44:26  [10:30]  trafico                           Correo masivo de la campana: el trafico sube  -> +9 req/s. Log: trafico_campana_20261203-033655.log
+  03:47:20  [11:05]  escenario db_lenta           ON   Reporte de Marketing sin indice en la BD primaria  -> stock=ok agenda=ok crm=ok pagos=ok
+  03:50:16  [11:40]  escenario gateway_lento      ON   El proveedor externo de pagos se satura  -> gateway=ok
+  03:52:45  [12:10]  escenario crm_huerfano       ON   Se desactiva la vinculacion cliente-oportunidad  -> crm=ok
+  03:54:25  [12:30]  escenario gateway_rechazos   ON   El antifraude del proveedor rechaza ~45%  -> gateway=ok
+  03:55:40  [12:45]  hito                              Las cajas reportan pagos lentos. Ticket P3 sin escalar
+  03:58:36  [13:20]  hito                              DETECCION: la sucursal Maipu reporta clientes sin agenda
+  03:59:51  [13:35]  hito                              Se declara Nivel 1 y se abre la sala de crisis
+  04:01:05  [13:50]  escenario db_lenta           OFF  Se cancela el reporte de Marketing  -> stock=ok agenda=ok crm=ok pagos=ok
+  04:02:20  [14:05]  escenario gateway_lento      OFF  El proveedor redistribuye su carga  -> gateway=ok
+  04:03:35  [14:20]  escenario gateway_rechazos   OFF  El proveedor ajusta su regla antifraude  -> gateway=ok
+  04:04:50  [14:35]  escenario crm_huerfano       OFF  Se reactiva la vinculacion del CRM  -> crm=ok
+  04:06:06  [14:50]  escenario agenda_silenciosa  OFF  Rollback de Agenda a 2.2.4  -> agenda=ok
+  04:07:46  [15:10]  hito                              Cierre del incidente
+
+ Apagando todos los escenarios...
+========================================================================
+ Simulacion terminada.
+ Bitacora: /home/ec2-user/evidencias/bitacora_incidente_20261203-033655.csv
+ Usa la hora_real_local de la bitacora para ubicar cada falla en tus
+ dashboards, logs y alarmas.
+========================================================================
