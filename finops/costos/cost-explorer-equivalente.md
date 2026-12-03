@@ -1,4 +1,8 @@
-# Cost Explorer: configuración equivalente (no disponible en Learner Lab)
+# Cost Explorer: configuración equivalente
+
+> **Actualización EFT (diciembre de 2026):** en la sesión de la EFT la página de inicio de *Administración de facturación y costos*
+> sí abrió y mostró el resumen de costos (`../../evidencias/estaticas/40-billing-resumen-costos.png`). El texto de abajo es de la EP4, donde
+> el acceso estaba restringido; se conserva como configuración de referencia para una cuenta de producción.
 
 AWS Academy Learner Lab **deshabilita la consola de Billing y Cost Explorer**
 para las cuentas de estudiante (restricción documentada explícitamente en el

@@ -71,7 +71,12 @@ Incluso con un incidente cada cuatro años la inversión se recupera más de 46 
 - Mayor partida: la EC2 de monitoreo (73 % del costo). Si el costo apremia, se reemplaza por Amazon Managed Prometheus/Grafana
   o se baja a `t3.small`, sin tocar las alarmas de CloudWatch.
 
-## 5. Limitaciones
-- Estimación con precios de lista, no factura real (Billing no está disponible en AWS Academy).
+## 5. Contraste con el gasto real del laboratorio
+La consola de facturación (`evidencias/estaticas/40-billing-resumen-costos.png`) muestra USD 0,11 acumulados en diciembre
+(previsto USD 0,46) y USD 2,90 en todo noviembre. La proyección de USD 41,84 al mes es para operación continua 24/7; el
+laboratorio solo estuvo encendido durante las pruebas. Los datos de facturación se actualizan con hasta 24 h de retraso.
+
+## 6. Limitaciones
+- Estimación con precios de lista, no factura real.
 - El % evitado supone que el equipo mitigaría en 75 min tras la alerta; con runbooks sería menor.
 - Los valores por evento (279.720 / 186.480 / 1.132.200 CLP) son los entregados por la Gerencia Comercial.

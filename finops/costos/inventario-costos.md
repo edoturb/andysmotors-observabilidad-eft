@@ -44,7 +44,7 @@ puede actualizar precios.
 | **Total estimado actual** | | **≈ USD 9,38 / mes** |
 
 > Nota metodológica: este cálculo es una **estimación con precios de lista**,
-> no una factura real (Billing no está disponible en Learner Lab). Su valor
+> no una factura real (el resumen de facturación de la consola, `evidencias/estaticas/40-billing-resumen-costos.png`, se contrasta en `../proyeccion-financiera.md`). Su valor
 > no es el número exacto, sino **demostrar el método** que se aplicaría en
 > una cuenta de producción con Cost Explorer activo, y servir de línea base
 > para comparar contra el Escenario de Producción (ver

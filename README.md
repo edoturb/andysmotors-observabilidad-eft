@@ -284,8 +284,9 @@ La política preventiva está en [`tag-policy.json`](finops/tagging/tag-policy.j
 
 ![Instancias EC2 t3.medium](evidencias/estaticas/18-ec2-instancias-t3medium.png)
 
-*Limitación:* en AWS Academy no se pueden activar las *Cost Allocation Tags* (Billing bloqueado); la estrategia queda
-aplicada y lista para una cuenta real.
+*Limitación:* las etiquetas están aplicadas, pero no se activaron como *Cost Allocation Tags*; el panel de cobertura de
+asignación de costos de la consola de facturación aparece sin etiquetas activas (captura 40). Activarlas es el paso que falta
+para ver el costo por centro de costos.
 
 ### 4.5 Proyección financiera y costo-beneficio
 Detalle, supuestos y sensibilidad: [`finops/proyeccion-financiera.md`](finops/proyeccion-financiera.md). Resumen:
@@ -302,6 +303,13 @@ Detalle, supuestos y sensibilidad: [`finops/proyeccion-financiera.md`](finops/pr
 La inversión anual equivale a menos de dos visitas perdidas. Aun con un incidente cada cuatro años el retorno es de 46 veces.
 La mayor partida es la EC2 de monitoreo (73 %); si hay que recortar, se baja de tamaño o se cambia a servicios gestionados
 sin tocar las alarmas. Cifras con precios de lista, no factura real.
+
+**Contraste con el gasto real.** La consola de facturación del laboratorio muestra un costo acumulado del mes de **USD 0,11**,
+un total previsto de USD 0,46 y un total del mes anterior de **USD 2,90** ([captura 40](evidencias/estaticas/40-billing-resumen-costos.png)).
+Es coherente: el laboratorio se enciende solo durante las pruebas, mientras que la proyección de USD 41,84 mensuales supone
+operación continua 24/7. Los datos de facturación pueden tardar hasta 24 h en reflejar el uso del día.
+
+![Resumen de costos de la consola de facturación](evidencias/estaticas/40-billing-resumen-costos.png)
 
 ### 4.6 Evidencias dinámicas y requisitos de los dashboards
 
