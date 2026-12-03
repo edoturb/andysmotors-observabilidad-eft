@@ -663,6 +663,157 @@
       },
       {
         "id": 10,
+        "type": "gauge",
+        "title": "Disco usado por servidor (%)",
+        "description": "node_exporter (sistema de archivos raiz). Umbrales alineados con la alerta DiscoLleno (>85 %).",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "__DS_UID__"
+        },
+        "gridPos": {
+          "x": 0,
+          "y": 27,
+          "w": 8,
+          "h": 7
+        },
+        "targets": [
+          {
+            "datasource": {
+              "type": "prometheus",
+              "uid": "__DS_UID__"
+            },
+            "expr": "100 * (1 - node_filesystem_avail_bytes{mountpoint=\"/\",fstype!~\"tmpfs|overlay\"} / node_filesystem_size_bytes{mountpoint=\"/\",fstype!~\"tmpfs|overlay\"})",
+            "legendFormat": "{{instance}}",
+            "refId": "A",
+            "instant": true,
+            "range": false
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "percent",
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "value": null,
+                  "color": "green"
+                },
+                {
+                  "value": 70,
+                  "color": "yellow"
+                },
+                {
+                  "value": 85,
+                  "color": "red"
+                }
+              ]
+            },
+            "color": {
+              "mode": "thresholds"
+            },
+            "min": 0,
+            "max": 100,
+            "decimals": 0
+          },
+          "overrides": []
+        },
+        "options": {
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "fields": "",
+            "values": false
+          },
+          "showThresholdLabels": true,
+          "showThresholdMarkers": true
+        }
+      },
+      {
+        "id": 11,
+        "type": "timeseries",
+        "title": "Red por servidor: recibido y enviado (bytes/s)",
+        "description": "node_exporter. Trafico de red de cada instancia; sube con el correo masivo de la campana.",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "__DS_UID__"
+        },
+        "gridPos": {
+          "x": 8,
+          "y": 27,
+          "w": 16,
+          "h": 7
+        },
+        "targets": [
+          {
+            "datasource": {
+              "type": "prometheus",
+              "uid": "__DS_UID__"
+            },
+            "expr": "sum by (instance) (rate(node_network_receive_bytes_total{device!~\"lo|docker.*|br-.*|veth.*\"}[2m]))",
+            "legendFormat": "{{instance}} recibido",
+            "refId": "A",
+            "instant": false,
+            "range": true
+          },
+          {
+            "datasource": {
+              "type": "prometheus",
+              "uid": "__DS_UID__"
+            },
+            "expr": "sum by (instance) (rate(node_network_transmit_bytes_total{device!~\"lo|docker.*|br-.*|veth.*\"}[2m]))",
+            "legendFormat": "{{instance}} enviado",
+            "refId": "B",
+            "instant": false,
+            "range": true
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "Bps",
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "value": null,
+                  "color": "green"
+                }
+              ]
+            },
+            "color": {
+              "mode": "palette-classic"
+            },
+            "min": 0,
+            "custom": {
+              "drawStyle": "line",
+              "lineWidth": 2,
+              "fillOpacity": 15,
+              "showPoints": "never",
+              "axisLabel": "Bytes por segundo",
+              "thresholdsStyle": {
+                "mode": "off"
+              }
+            }
+          },
+          "overrides": []
+        },
+        "options": {
+          "legend": {
+            "displayMode": "table",
+            "placement": "bottom",
+            "calcs": [
+              "lastNotNull",
+              "max"
+            ]
+          },
+          "tooltip": {
+            "mode": "multi"
+          }
+        }
+      },
+      {
+        "id": 12,
         "type": "table",
         "title": "Estado de cada target de Prometheus (1 = UP)",
         "description": "Prueba de que todos los exporters responden.",

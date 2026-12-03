@@ -313,7 +313,7 @@ operación continua 24/7. Los datos de facturación pueden tardar hasta 24 h en 
 
 | Dashboard | Herramienta | Audiencia | Paneles (tipos) | Semáforo |
 |---|---|---|---|---|
-| **Infraestructura** | Grafana | Técnica | 10 paneles: gauge, bargauge, stat, tabla, serie temporal | Umbrales sobre el SLO de latencia (2 s) y de uso de recursos |
+| **Infraestructura** | Grafana | Técnica | 12 paneles: gauge, bargauge, stat, tabla, serie temporal (CPU, memoria, disco y red, más tasa, errores y latencia p95 por plataforma) | Umbrales sobre el SLO de latencia (2 s) y de uso de recursos |
 | **Negocio** | Grafana | Ejecutiva | 8 paneles: gauge, stat, torta, serie temporal | Verde/amarillo/rojo sobre el SLO de éxito (99 %) |
 | **Costos y Pérdidas** | Grafana | Ejecutiva | 8 paneles: gauge, stat, torta, serie temporal | Verde/rojo según pérdida en CLP vs costo de observabilidad |
 
@@ -322,6 +322,9 @@ Cada panel lleva título, unidades en los ejes (`s`, `req/s`, `%`, `CLP`) y umbr
 los JSON están en [`grafana/dashboards/`](grafana/dashboards/). La fórmula de pérdida usa los valores esperados del
 post-mortem: agenda `(solicitados − confirmados) × 279.720`, CRM `(creadas − vinculadas) × 186.480`, pagos
 `máx(fallidos − 8 % del total, 0) × 22 % × 1.132.200`.
+
+> Los paneles de **disco** y **red** se agregaron al dashboard de Infraestructura después de la simulación para cubrir AC-1
+> por completo. Las capturas 10 y 30 a 32 muestran la versión anterior, de 10 paneles; el JSON del repositorio es la versión de 12.
 
 **Evidencia estática en el pico del incidente**
 
