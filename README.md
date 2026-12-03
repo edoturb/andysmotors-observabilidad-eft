@@ -11,18 +11,15 @@ Repositorio: <https://github.com/edoturb/andysmotors-observabilidad-eft>
 Se declara que **sí** se utilizó IA.
 
 - **Herramienta:** Claude (Anthropic), modalidad conversacional.
-- **Propósito específico:** análisis de la pauta y del post-mortem; adaptación de la infraestructura de la EP2 y de los
-  scripts FinOps de la EP4; redacción de la configuración comentada de Prometheus, consultas PromQL, generador de los tres
-  dashboards de Grafana, scripts de CloudWatch (logs, filtros métricos, alarma, SNS, dashboard), etiquetado y auditoría de
-  tags, modelo de proyección financiera y estructura de este informe. **La ejecución de cada comando, el despliegue en AWS
-  Academy, la ejecución de la simulación, la captura y revisión de evidencias y la validación de las cifras las realizó el
-  estudiante.** Las cifras del informe provienen de la bitácora de la simulación, de las capturas y del post-mortem del docente.
-- **Prompts utilizados (textuales, resumidos):**
-  1. «Necesito realizar la EFT de esta materia, necesito que seas muy minucioso en cada uno de los puntos a desarrollar, lee bien cada ítem desarrollando en orden cada ítem.»
-  2. «Ya está el archivo Post-mortem y script» (con el repositorio del docente) y «tengo nuevas instrucciones del profesor para esta EFT…» (pegando entregables, recomendaciones y fechas).
-  3. «¿Cómo configuro o abro CloudWatch para dejarlo como se requiere?»
-  4. «Tengo ese repo donde desarrollé las evaluaciones anteriores, no sé si sirve o hago uno nuevo» y envío de las capturas sin nombre para ordenarlas.
-  5. «Antes de continuar hagamos un check de lo solicitado en la EFT.»
+- **Propósito (lo más relevante):**
+  1. **Grafana y Prometheus:** apoyo en la configuración comentada de Prometheus, las consultas PromQL y el generador de los tres dashboards.
+  2. **AWS:** apoyo en los scripts de CloudWatch (logs, filtros métricos, alarma y SNS, dashboard unificado) y en el etiquetado y la auditoría de tags.
+
+  El despliegue en AWS Academy, la ejecución de la simulación, las capturas y la validación de las cifras las realicé yo.
+- **Prompts utilizados (resumidos):**
+  1. «Necesito realizar la EFT de esta materia, necesito que seas muy minucioso en cada uno de los puntos a desarrollar.»
+  2. «¿Cómo configuro o abro CloudWatch para dejarlo como se requiere?»
+  3. «Antes de continuar hagamos un check de lo solicitado en la EFT.»
 
 ---
 
