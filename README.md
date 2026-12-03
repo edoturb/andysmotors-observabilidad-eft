@@ -81,19 +81,23 @@ reloj acelerado **×12** (la jornada de 09:00 a 15:10 dura ~31 min). La ejecuci�
 bitácora [`evidencias/bitacora/bitacora_incidente_20261203-033655.csv`](evidencias/bitacora/bitacora_incidente_20261203-033655.csv)
 (horas en UTC; Chile = UTC−3, por lo que 03:36:55 UTC son las 00:36:55 en Chile).
 
-| Hora incidente | Hora real UTC | Evento | Acción |
+| Hora incidente | Hora real UTC | Evento | Efecto o acción |
 |---|---|---|---|
 | 09:00 | 03:36:55 | Abren sucursales | Inicio de la simulación |
-| **10:12** | **03:42:56** | **`agenda_silenciosa` ON** | **Inicio de la falla crítica** |
-| 10:30 | 03:44:26 | Correo masivo: sube el tráfico (+9 req/s) | |
-| 11:05 | 03:47:20 | `db_lenta` ON | |
-| 11:40 | 03:50:16 | `gateway_lento` ON | |
-| 12:10 | 03:52:45 | `crm_huerfano` ON | |
-| 12:30 | 03:54:25 | `gateway_rechazos` ON | |
-| 13:20 | 03:58:36 | Detección humana (sucursal Maipú) | |
-| 13:35 | 03:59:51 | Se declara Nivel 1 | |
-| 13:50 – 14:50 | 04:01:05 – 04:06:06 | Se apagan los cinco escenarios (`db_lenta`, `gateway_lento`, `gateway_rechazos`, `crm_huerfano`, `agenda_silenciosa`) | Mitigación |
-| 15:10 | 04:07:46 | Cierre del incidente | |
+| **10:12** | **03:42:56** | **`agenda_silenciosa` ON** | **Inicio de la falla crítica:** la Agenda 2.3.0 responde `201` sin guardar |
+| 10:30 | 03:44:26 | Correo masivo de la campaña | Sube el tráfico (+9 req/s) |
+| 11:05 | 03:47:20 | `db_lenta` ON | Reporte de Marketing sin índice degrada la base de datos |
+| 11:40 | 03:50:16 | `gateway_lento` ON | El proveedor externo de pagos se satura |
+| 12:10 | 03:52:45 | `crm_huerfano` ON | Las oportunidades se crean sin cliente asociado |
+| 12:30 | 03:54:25 | `gateway_rechazos` ON | El antifraude del proveedor rechaza ~45 % de los pagos |
+| 13:20 | 03:58:36 | Detección humana (sucursal Maipú) | Reclamo de clientes sin agenda: MTTD de 3 h 08 min en tiempo del incidente |
+| 13:35 | 03:59:51 | Se declara Nivel 1 | Se abre la sala de crisis |
+| 13:50 | 04:01:05 | `db_lenta` OFF | Mitigación: se cancela el reporte de Marketing |
+| 14:05 | 04:02:20 | `gateway_lento` OFF | Mitigación: el proveedor redistribuye su carga |
+| 14:20 | 04:03:35 | `gateway_rechazos` OFF | Mitigación: el proveedor ajusta su regla antifraude |
+| 14:35 | 04:04:50 | `crm_huerfano` OFF | Mitigación: se reactiva la vinculación del CRM |
+| 14:50 | 04:06:06 | `agenda_silenciosa` OFF | Mitigación: *rollback* de la Agenda a la versión 2.2.4 |
+| 15:10 | 04:07:46 | Cierre del incidente | Fin de la simulación |
 
 > **Escala.** El generador de tráfico produce pocas peticiones por segundo, por lo que los volúmenes de la simulación
 > son menores que los del post-mortem. **El patrón es el mismo.** Las cifras del post-mortem se usan para la proyección
