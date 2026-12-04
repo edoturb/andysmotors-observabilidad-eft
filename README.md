@@ -286,9 +286,14 @@ La política preventiva está en [`tag-policy.json`](finops/tagging/tag-policy.j
 
 ![Instancias EC2 t3.medium](evidencias/estaticas/18-ec2-instancias-t3medium.png)
 
-*Limitación:* las etiquetas están aplicadas, pero no se activaron como *Cost Allocation Tags*; el panel de cobertura de
-asignación de costos de la consola de facturación aparece sin etiquetas activas (captura 40). Activarlas es el paso que falta
-para ver el costo por centro de costos.
+*Limitación:* las etiquetas están aplicadas y auditadas (48/48), pero **no se pudieron activar como *Cost Allocation Tags***.
+La consola de facturación responde «Acceso denegado: las etiquetas de asignación de costos se administran en el nivel de la
+cuenta de pagador» ([captura 41](evidencias/estaticas/41-billing-etiquetas-acceso-denegado.png)). Es una restricción de AWS Academy:
+la cuenta del laboratorio es miembro de una organización y solo la cuenta de pagador puede activarlas. En una cuenta propia, o
+desde la cuenta de administración, el paso es *Etiquetas de asignación de costos → seleccionar las cinco claves → Activar*;
+el costo por centro de costos aparece en Cost Explorer unas 24 h después.
+
+![Acceso denegado al activar etiquetas de asignación de costos](evidencias/estaticas/41-billing-etiquetas-acceso-denegado.png)
 
 ### 4.5 Proyección financiera y costo-beneficio
 Detalle, supuestos y sensibilidad: [`finops/proyeccion-financiera.md`](finops/proyeccion-financiera.md). Resumen:
