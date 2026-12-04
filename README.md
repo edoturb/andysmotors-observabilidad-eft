@@ -347,10 +347,21 @@ post-mortem: agenda `(solicitados − confirmados) × 279.720`, CRM `(creadas �
 |---|---|---|
 | ![](evidencias/estaticas/30-grafana-3-dashboards-antes-calma.png) | ![](evidencias/estaticas/31-grafana-3-dashboards-incidente-completo.png) | ![](evidencias/estaticas/32-grafana-3-dashboards-fin-de-fallas.png) |
 
-**Evidencia dinámica** (grabación de pantalla durante la simulación):
+**Evidencia dinámica** (grabación de pantalla durante la simulación, con resúmenes editados de los dos videos largos):
 
-| Video | Contenido |
-|---|---|
+| Video | Duración | Contenido |
+|---|---|---|
+| [`01-antes-calma.mp4`](evidencias/dinamicas/01-antes-calma.mp4) | 1 min | Tráfico normal, los tres dashboards en verde |
+| [`02-durante-incidente.mp4`](evidencias/dinamicas/02-durante-incidente.mp4) | 1 min 9 s | Resumen del incidente: la pérdida estimada sube desde 0 CLP y la latencia p95 de Pagos pasa el SLO y llega a ~9,5 s |
+| [`03-despues-recuperacion.mp4`](evidencias/dinamicas/03-despues-recuperacion.mp4) | 55 s | Resumen de la recuperación: alarma en estado *En alarma*, latencia de vuelta a ~470 ms y pérdida estabilizada |
+
+> **Cómo se editaron.** Las grabaciones originales duraban 12 min 31 s (video 2) y 2 min 49 s (video 3). Se conservaron los tramos
+> relevantes, se aceleraron los repetitivos (×2, ×10 o ×12, indicado en cada video con la marca «RESUMEN EDITADO») y se recortaron
+> los tramos sin información. No se alteró ninguna cifra ni se montaron imágenes.
+> Los dashboards de los videos y capturas muestran el costo mensual provisional de la plataforma, **CLP 33.411**; el valor definitivo
+> calculado en la proyección financiera es **CLP 39.753** y es el que usa el JSON del repositorio.
+
+---|---|
 | [`01-antes-calma.mp4`](evidencias/dinamicas/01-antes-calma.mp4) | Tráfico normal, los tres dashboards en verde |
 | [`02-durante-incidente.mp4`](evidencias/dinamicas/02-durante-incidente.mp4) | Las fallas entran una a una; la alarma se dispara |
 | [`03-despues-recuperacion.mp4`](evidencias/dinamicas/03-despues-recuperacion.mp4) | Rollback y regreso a la normalidad |
