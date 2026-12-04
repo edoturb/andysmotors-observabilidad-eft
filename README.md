@@ -256,6 +256,24 @@ nivel tolerable, porque cada visita descartada es un cliente que cree tener una 
 (tres descartes seguidos no son ruido) y *notBreaching* ante ausencia de datos para no alertar por falta de tráfico
 (madrugada, mantenimiento 02:00–06:00).
 
+**Propuesta de umbrales de alerta.** AndysMotors vende vehículos de alto valor y casi todo contacto con el cliente pasa por un
+agendamiento. Por eso la tolerancia a fallas del negocio es baja en lo que toca al cliente (agenda, CRM y pagos) y más holgada
+en lo que no se nota (uso de recursos). Cada umbral se deriva de los niveles del post-mortem (§2.3):
+
+| Señal | Umbral amarillo (alerta) | Umbral rojo (crítico) | Fundamento |
+|---|---|---|---|
+| Disponibilidad técnica | < 99,5 % (SLO) | < 99,0 % (SLA) | Niveles comprometidos por la gerencia |
+| Latencia p95 por plataforma | > 2 s (SLO) | > 3 s (SLA) | El cliente compara y agenda en línea; sobre 3 s se pierde la visita |
+| Agendamientos guardados | < 99 % (SLO) | < 98 % (SLA) | Cada agendamiento perdido vale CLP 279.720 esperados |
+| **Alarma CloudWatch** `AgendamientosDescartados` | **Suma ≥ 3 en 60 s** | — | La falla es silenciosa y no tiene nivel tolerable |
+| Oportunidades con cliente asociado | < 99 % | < 98 % | Cada oportunidad sin cliente vale CLP 186.480 |
+| Pagos rechazados o con error | > 8 % | > 20 % | Lo normal es 4 %; 8 % deja un margen de ruido de 4 puntos |
+| CPU, memoria y disco por servidor | > 70 % | > 85 % | Margen antes de que afecte el SLO de latencia; en el incidente real la CPU máxima fue 46 % |
+| Pérdida estimada por minuto | > CLP 50.000 | > CLP 200.000 | Escala que justifica escalar a la gerencia |
+
+Los umbrales de los dashboards están en [`grafana/generar_dashboards.py`](grafana/generar_dashboards.py) y los de infraestructura de
+Prometheus en [`alertas.yml`](observabilidad/prometheus/alertas.yml).
+
 **Limitación y ajuste para producción.** El umbral está calibrado con el ritmo de la simulación (+9 req/s en campaña).
 En el post-mortem la falla produce en promedio 486 ÷ 278 min ≈ 1,7 agendamientos descartados por minuto, que en campaña
 sube a ~4. Con ese ritmo conviene **período de 300 s con umbral ≥ 3**: detección esperada de 2 a 6 min, que sigue
@@ -419,6 +437,22 @@ post-mortem: agenda `(solicitados − confirmados) × 279.720`, CRM `(creadas �
 Pasos de despliegue y de la simulación: [`docs/GUIA-DESPLIEGUE-EFT.md`](docs/GUIA-DESPLIEGUE-EFT.md).
 Resumen: `terraform apply` → `setup-monitoreo.sh` → `setup-cloudwatch.sh` → `cargar-dashboards.sh` →
 `simular_incidente.py --velocidad 12` (en la EC2 de la aplicación).
+
+---
+
+### 7.1 Dónde se cubre cada punto del encargo
+
+| Acción | Dónde se cubre |
+|---|---|
+| AC-1 Dashboard de Infraestructura | §4.6 · [`01-infraestructura.json`](grafana/dashboards/01-infraestructura.json) · capturas 10, 20–24 |
+| AC-2 Dashboard de Negocio | §4.6 · [`02-negocio.json`](grafana/dashboards/02-negocio.json) · captura 11 |
+| AC-3 Dashboard de Costos y Pérdidas | §4.5 y §4.6 · [`03-costos-perdidas.json`](grafana/dashboards/03-costos-perdidas.json) · captura 12 |
+| AC-4 Logs en CloudWatch y dashboard unificado | §4.2 · captura 13 |
+| AC-5 Alarma de negocio con SNS | §4.3 · capturas 14 a 17 |
+| AC-6 Etiquetado FinOps | §4.4 · auditorías en `evidencias/finops/` |
+| AC-7 Proyección financiera | §4.5 · [`proyeccion-financiera.md`](finops/proyeccion-financiera.md) |
+
+AC-8 a AC-10 son de proceso y de desarrollo y quedan fuera del encargo técnico; se mencionan en las conclusiones.
 
 ---
 
