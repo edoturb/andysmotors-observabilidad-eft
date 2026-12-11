@@ -11,7 +11,7 @@ específico (agenda, CRM, pagos, etc.).
 | Clave | Obligatoria | Pregunta que responde | Valores permitidos | Convención de escritura |
 |---|---|---|---|---|
 | `Entorno` | Sí | ¿Este recurso es de laboratorio o de producción? | `laboratorio`, `produccion` | minúsculas, sin tildes, sin espacios |
-| `Responsable` | Sí | ¿Quién responde por este recurso si genera un costo inesperado? | correo corporativo de la persona a cargo, ej. `tu.correo@duocuc.cl` (el mismo correo ya suscrito al tópico SNS `andysmotors-alertas` de la EP3) | correo completo en minúsculas (formato institucional) |
+| `Responsable` | Sí | ¿Quién responde por este recurso si genera un costo inesperado? | correo corporativo de la persona a cargo, ej. `tu.correo@duocuc.cl` (el mismo correo ya suscrito al tópico SNS `andysmotors-eft-alertas` de esta EFT) | correo completo en minúsculas (formato institucional) |
 | `CentroDeCostos` | Sí | ¿A qué área del negocio se le factura este gasto? | `CC-OBSERVABILIDAD`, `CC-COMERCIAL`, `CC-OPERACIONES`, `CC-INFRAESTRUCTURA` (ver tabla de mapeo abajo) | prefijo fijo `CC-` + nombre en mayúsculas, sin espacios |
 | `Proyecto` | Sí | ¿A qué iniciativa pertenece este recurso? | `andys-motors` (= `var.project_name` de `infra/variables.tf`, para que Terraform y Tag Editor usen el mismo valor) | igual al valor de `project_name`: minúsculas, números y guiones |
 | `Plataforma` *(propia del negocio)* | Sí (1 clave propia) | ¿Qué sistema de negocio de AndysMotors genera o consume este recurso? | `sitio-web`, `stock`, `agenda`, `crm`, `pagos`, `borde`, `base-de-datos`, `observabilidad` | minúsculas, con guiones, sin abreviar |

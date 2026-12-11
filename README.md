@@ -173,19 +173,55 @@ plataformas de AndysMotors, y justificar su costo frente a las pérdidas que evi
 Infraestructura como código con Terraform ([`infra/`](infra/)): topología compacta (app + borde) más una tercera instancia
 de monitoreo, todas `t3.medium`.
 
-| Tipo de monitoreo | Herramienta | Pregunta que responde | Dashboard |
-|---|---|---|---|
-| **Infraestructura** | Prometheus + node-exporter + Grafana | ¿Tiene el servidor recursos? | Infraestructura |
-| **Aplicación / negocio** | Logs → CloudWatch → filtros métricos; métricas `/metrics` | ¿Ocurre lo que el negocio espera? | Negocio |
-| **Costos** | Parámetros del post-mortem + costo de la plataforma | ¿Cuánto cuesta observar y cuánto cuesta no hacerlo? | Costos y Pérdidas |
+#### Tipos de monitoreo, productos del mercado y herramientas elegidas
 
-**La correlación de los tres es el argumento central.** Durante la simulación la CPU máxima fue **~12 %**
+| Tipo | Qué mide (definición técnica) | Productos del mercado | Herramienta elegida | Dashboard y evidencia |
+|---|---|---|---|---|
+| **Logs** | Registro de eventos de las aplicaciones, centralizado, consultable y convertible en métricas. | Splunk, Elastic Stack (ELK), Grafana Loki, Datadog Logs, Amazon CloudWatch Logs | CloudWatch Logs + Logs Insights + filtros métricos | Dashboard unificado · capturas 13 a 16 |
+| **Infraestructura** | Estado de los recursos: CPU, memoria, disco, red y disponibilidad de los servidores. | Prometheus, Zabbix, Nagios, Datadog Infrastructure, CloudWatch Metrics (Grafana para visualizar) | Prometheus + node-exporter + Grafana | Infraestructura · captura 01 |
+| **Performance** (aplicación) | Latencia (p95), errores y volumen de peticiones desde la perspectiva del usuario (monitoreo APM). | Dynatrace, New Relic, Datadog APM, AppDynamics, Elastic APM | Métricas `/metrics` de cada plataforma consultadas con PromQL (latencia p95, 5xx, peticiones por segundo) | Infraestructura y Negocio · capturas 20 a 24 |
+| **Costo** (FinOps) | Gasto en la nube atribuido a proyectos y centros de costo. | AWS Cost Explorer, AWS Budgets, AWS Pricing Calculator, CloudHealth, Cloudability, Kubecost | Etiquetado, Pricing Calculator, proyección financiera y dashboard de Costos | Costos y Pérdidas · capturas 12, 40 y 41 |
+
+*Alcance declarado:* no se usó una herramienta APM comercial ni trazas distribuidas (*tracing*): el rendimiento se midió con
+las métricas que cada plataforma ya expone.
+
+#### Por qué estas herramientas y no otras
+
+| Necesidad del negocio | Elegida | Alternativas consideradas | Razón de la elección |
+|---|---|---|---|
+| Saber si los servidores aguantan (CPU, memoria, disco, red) | Prometheus + Grafana | Zabbix, Nagios, Datadog | PromQL permite consultas potentes y paneles a medida para ejecutivos; modelo *pull* con exporters; sin licencia; portable entre nubes. |
+| Detectar fallas de negocio que solo están en los logs | CloudWatch Logs + filtros métricos + alarma + SNS | ELK, Splunk, Datadog Logs | La falla estaba en logs que nadie leía. CloudWatch ya está en la cuenta, centraliza, convierte logs en métricas y avisa por SNS sin operar un servidor de logs ni de alertas. |
+| Medir rendimiento (latencia, errores) | Métricas `/metrics` + PromQL | Dynatrace, New Relic, Datadog APM | Las plataformas ya exponen histogramas; un APM comercial cobra por servidor y agrega trazas que este caso no requiere. |
+| Justificar el gasto ante la gerencia | Etiquetas + Pricing Calculator + dashboard de Costos | CloudHealth, Cloudability, Kubecost | Una sola cuenta de laboratorio y tres instancias: las herramientas de terceros se justifican con muchas cuentas y equipos. |
+
+#### Métricas, umbrales y niveles de servicio
+
+| Concepto | Definición | En este proyecto |
+|---|---|---|
+| **Métrica** | Medición numérica recolectada en el tiempo. | Latencia p95, CPU, `agendamientos_solicitados_total`, `AgendamientosDescartados`. |
+| **Umbral** | Valor de una métrica que dispara una acción. | Alarma «≥ 3 descartes en 60 s»; tabla de umbrales en §4.3. |
+| **SLI** | Métrica que mide la calidad del servicio para el usuario. | Disponibilidad, latencia p95, % de agendamientos guardados. |
+| **SLO** | Meta interna para un SLI. | 99,5 % · p95 ≤ 2 s · 99 % (§2.3). |
+| **SLA** | Compromiso formal con el cliente. | 99,0 % · p95 ≤ 3 s · 98 % (§2.3). |
+
+El umbral se calibra para avisar **antes** de romper el SLO: la alarma salta con 3 agendamientos perdidos, mucho antes de que el
+indicador de éxito de negocio caiga bajo 99 %.
+
+**Telemetría centralizada en un entorno mixto.** Hay dos orígenes: métricas de infraestructura y aplicación en Prometheus (código
+abierto, autoalojado en EC2) y logs y alarmas en CloudWatch (servicio gestionado). Se centralizan en Grafana y en el dashboard
+unificado de CloudWatch, de modo que una sola vista cruza ambos. *Alcance declarado:* todo el despliegue está en AWS, no hay
+servidores on-premise; node-exporter y el CloudWatch Agent también se pueden instalar en servidores locales, pero eso no se probó aquí.
+
+**La correlación de los tipos de monitoreo es el argumento central.** Durante la simulación la CPU máxima fue **~12 %**
 (captura 24) y aun así la brecha de agendamientos llegó a ~350 por ventana de 5 min (captura 23): solo la métrica de negocio
 y el log lo revelaron.
 
 ### 4.1 Métricas de infraestructura
 - Targets: `:8081–8086` (plataformas y gateway), `:8404` (HAProxy), `:9100` (node-exporter, ambas instancias) y `:9187` (postgres-exporter) y el propio Prometheus: **11 targets en UP**. Las plataformas llevan la etiqueta `sistema="andys-motors"`.
 - Configuración **comentada línea a línea** (scrape, retención y evaluación): [`observabilidad/prometheus/prometheus.yml`](observabilidad/prometheus/prometheus.yml). Reglas propuestas: [`alertas.yml`](observabilidad/prometheus/alertas.yml) (no activas en el laboratorio; la alarma operativa es la de CloudWatch, §4.3). Exporters: [`exporters-y-contenedores.md`](observabilidad/prometheus/exporters-y-contenedores.md).
+- **Rotación de datos:** Prometheus arranca con `--storage.tsdb.retention.time=15d` y `--storage.tsdb.retention.size=5GB` (se borra lo que supere 15 días o 5 GB, lo que ocurra primero), con volumen persistente. Los flags están en [`user_data_monitoring.sh.tftpl`](infra/scripts/user_data_monitoring.sh.tftpl) y [`setup-monitoreo.sh`](infra/scripts/setup-monitoreo.sh). La simulación se ejecutó con una versión previa de los scripts, que aplicaba el valor por defecto de Prometheus (15 días); el límite de 5 GB quedó incorporado después.
+- **Exporters:** node-exporter (`:9100`) y postgres-exporter (`:9187`) corren como contenedores Docker junto a la aplicación, en el mismo servidor (no es un *sidecar* de Kubernetes). El datasource de Prometheus en Grafana se aprovisiona por código.
+- **Seguridad del laboratorio:** Grafana se sirve por HTTP en el puerto 3000 con IP pública, aceptable en el laboratorio; en producción iría detrás de TLS y de una red restringida.
 - Consultas PromQL con su justificación y evidencia: [`observabilidad/promql/consultas.md`](observabilidad/promql/consultas.md).
 
 ![Targets de Prometheus en UP](evidencias/estaticas/01-prometheus-targets.png)
@@ -216,6 +252,11 @@ Script: [`finops/cloudwatch/setup-cloudwatch.sh`](finops/cloudwatch/setup-cloudw
 aplicación** (`agendamientos_*`, `oportunidades_*`, `pagos_total`, `monto_transado_clp_total`) las recolecta Prometheus.
 
 ![Filtros métricos](evidencias/estaticas/16-filtros-metricos.png)
+
+**Trazabilidad y retención.** Cada evento lleva su `request_id`, por lo que se puede seguir de punta a punta: línea de log →
+métrica → alarma → correo, con horas verificables en la bitácora (§4.3). La brecha entre agendamientos solicitados y confirmados
+(captura 23) cruza logs y métricas. *Alcance declarado:* la trazabilidad es por evento y por tiempo; no hay *tracing* distribuido
+entre plataformas. La retención del Log Group es de 7 días (para observabilidad permanente en producción se ampliaría y se exportaría a S3).
 
 **Dashboard unificado de CloudWatch** `AndysMotors-Incidente-Unificado` ([`crear-dashboard.sh`](finops/cloudwatch/crear-dashboard.sh)):
 texto explicativo, estado de la alarma, gráfico de la métrica personalizada y tres widgets de Logs Insights.
@@ -250,6 +291,12 @@ período 60 s, **umbral ≥ 3**, sin datos = *notBreaching*, acciones en *ALARM*
 
 ![Alarma en el gráfico](evidencias/estaticas/14-alarma-grafico.png)
 ![Correo SNS recibido](evidencias/estaticas/15-correo-sns-alarm.png)
+
+**Alarmas adicionales (preparadas).** Las otras tres métricas personalizadas y la ausencia de logs tienen su alarma definida en
+[`crear-alarmas-adicionales.sh`](finops/cloudwatch/crear-alarmas-adicionales.sh): `OportunidadesSinCliente` (≥ 3 en 60 s),
+`ErroresDependencias` (≥ 5 en 60 s), `PagosNoRegistrados` (≥ 3 en 60 s) y `AndysMotors-SinLogs` (menos de 1 evento de log en 5 min,
+con los datos ausentes tratados como incumplimiento). Se publican en el mismo tópico SNS. No se ejecutaron durante la simulación,
+por eso las capturas muestran solo la alarma principal; sus umbrales son iniciales y se recalibran con tráfico real.
 
 **Justificación del umbral.** El éxito de negocio exigido es ≥ 99 % (SLA 98 %): una falla de agendamiento no tiene
 nivel tolerable, porque cada visita descartada es un cliente que cree tener una cita. Se usa *Sum ≥ 3 en 60 s*
@@ -313,6 +360,10 @@ el costo por centro de costos aparece en Cost Explorer unas 24 h después.
 
 ![Acceso denegado al activar etiquetas de asignación de costos](evidencias/estaticas/41-billing-etiquetas-acceso-denegado.png)
 
+*Análisis del gasto:* como las etiquetas no se pueden activar para el reporte de costos, el desglose por centro de costos no
+aparece en Cost Explorer. Se compensa con la proyección por componente de §4.5 y con las auditorías de etiquetas, que dejan
+los recursos listos para ese desglose en una cuenta real.
+
 ### 4.5 Proyección financiera y costo-beneficio
 Detalle, supuestos y sensibilidad: [`finops/proyeccion-financiera.md`](finops/proyeccion-financiera.md). Resumen:
 
@@ -328,6 +379,24 @@ Detalle, supuestos y sensibilidad: [`finops/proyeccion-financiera.md`](finops/pr
 La inversión anual equivale a menos de dos visitas perdidas. Aun con un incidente cada cuatro años el retorno es de 46 veces.
 La mayor partida es la EC2 de monitoreo (73 %); si hay que recortar, se baja de tamaño o se cambia a servicios gestionados
 sin tocar las alarmas. Cifras con precios de lista, no factura real.
+
+**Dimensiones del costo y su relación con performance y escalabilidad.**
+
+| Dimensión | En este proyecto | Relación con performance y escalabilidad |
+|---|---|---|
+| **Tiempo** | Servidores facturados por hora; frecuencia de envío de métricas; retención de logs (7 días). | Enviar métricas cada 10 s sin agrupar multiplica las llamadas a la API y se acerca a sus límites de tasa; logs sin retención crecen sin techo. |
+| **Producto** | EC2 de monitoreo (73 % del costo), logs, métricas, dashboard y alarma. | Elegir el producto correcto controla el costo; si hay que recortar, se baja el tamaño del servidor o se pasa a servicios gestionados. |
+| **Región** | Todo en `us-east-1`; los precios de lista son de esa región. | Los límites de `PutMetricData` son por cuenta y por región: más instancias acercan el techo. |
+
+Un ejemplo de escalabilidad, del escenario de 30 instancias de la auditoría FinOps anterior (EP4): etiquetar 20 métricas por `InstanceId` crea 600 series (USD 177 al mes), y hacerlo por plataforma
+crea 27 (USD 5,10): la primera crece con cada servidor nuevo y la segunda no ([`finops/costos/hallazgos.md`](finops/costos/hallazgos.md)).
+
+**Monitoreo de costos.** Hay tres controles: (1) el dashboard de Costos y Pérdidas compara el costo de observar con la pérdida en tiempo real;
+(2) la consola de facturación (captura 40) muestra el gasto real; (3) una **alarma de presupuesto** sobre el costo simulado de la telemetría,
+con umbral derivado de la estimación B de Pricing Calculator: 150 llamadas `PutMetricData` por período de 5 min = USD 0,0015, con margen ×10 →
+USD 0,015 ([`crear-alarma-sns.sh`](finops/alarma-presupuesto/crear-alarma-sns.sh) y [`derivacion-umbral.md`](finops/alarma-presupuesto/derivacion-umbral.md)).
+*Limitaciones:* esa alarma vigila llamadas a la API (una aproximación del gasto, no la factura); no se creó un presupuesto en AWS Budgets;
+y la alarma no se ejecutó durante esta evaluación, por lo que no hay captura de su disparo.
 
 **Contraste con el gasto real.** La consola de facturación del laboratorio muestra un costo acumulado del mes de **USD 0,11**,
 un total previsto de USD 0,46 y un total del mes anterior de **USD 2,90** ([captura 40](evidencias/estaticas/40-billing-resumen-costos.png)).
@@ -398,11 +467,12 @@ post-mortem: agenda `(solicitados − confirmados) × 279.720`, CRM `(creadas �
    para ejecutivos; CloudWatch aporta logs centralizados, filtros métricos y alarmas con SNS gestionados, sin operar un
    servidor de alertas. Cada una cubre lo que la otra hace peor, y su costo conjunto es pequeño frente al riesgo.
 4. **Balance costo-beneficio.** Observar cuesta **CLP 477.033 al año**; no observar costó **CLP 154,8 millones en una tarde**
-   (325 veces). Salvar 1,7 agendamientos paga el año.
+   (325 veces la pérdida total; **185 veces** si solo se cuenta la pérdida evitable de §4.5). Salvar 1,7 agendamientos paga el año.
 5. **Límites y mejoras.**
    - El umbral de la alarma se calibró con el ritmo de la simulación; en producción debe recalibrarse (§4.3).
    - Las reglas de `alertas.yml` no estaban activas por falta de Alertmanager; es la siguiente mejora.
-   - Añadir una alarma de **ausencia de datos** y otra sobre `OportunidadesSinCliente` y `ErroresDependencias`.
+   - Ejecutar y capturar las alarmas adicionales de [`crear-alarmas-adicionales.sh`](finops/cloudwatch/crear-alarmas-adicionales.sh) (ausencia de logs, oportunidades, dependencias y pagos).
+   - Incorporar una herramienta APM con trazas distribuidas y un componente on-premise si el negocio lo requiere.
    - Las cifras de costo son estimaciones con precios de lista; validar con Cost Explorer en una cuenta real.
    - Las acciones de proceso del post-mortem (AC-8 a AC-10: congelar despliegues en campañas, réplica de lectura, pruebas de persistencia) no son parte técnica de este encargo, pero son las que evitan la falla de raíz.
 

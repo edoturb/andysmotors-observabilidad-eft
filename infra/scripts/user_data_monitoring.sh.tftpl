@@ -81,6 +81,9 @@ services:
     command:
       - "--config.file=/etc/prometheus/prometheus.yml"
       - "--storage.tsdb.path=/prometheus"
+      # Rotacion de datos (IL 2.1): se borra lo que supere 15 dias o 5 GB, lo que ocurra primero
+      - "--storage.tsdb.retention.time=15d"
+      - "--storage.tsdb.retention.size=5GB"
       - "--web.enable-lifecycle"
     ports:
       - "9090:9090"

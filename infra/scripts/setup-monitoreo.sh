@@ -159,7 +159,9 @@ YAML
     -p 9090:9090 \
     prom/prometheus:latest \
     --config.file=/etc/prometheus/prometheus.yml \
-    --storage.tsdb.path=/prometheus
+    --storage.tsdb.path=/prometheus \
+    --storage.tsdb.retention.time=15d \
+    --storage.tsdb.retention.size=5GB
 
   docker run -d --name grafana --restart unless-stopped \
     --net="host" \
