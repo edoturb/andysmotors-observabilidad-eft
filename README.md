@@ -8,7 +8,7 @@ Repositorio: <https://github.com/edoturb/andysmotors-observabilidad-eft>
 
 ## Declaración de uso de Inteligencia Artificial
 
-Se declara que **sí** se utilizó IA: **Claude (Anthropic)**, en modalidad conversacional, como apoyo en la configuración de Prometheus y Grafana (consultas PromQL y dashboards) y en los scripts de CloudWatch y el etiquetado en AWS. El despliegue en AWS Academy, la ejecución de la simulación, las capturas y la validación de las cifras las realicé yo.
+Se declara que **sí** se utilizó IA: **Claude (Anthropic)**, en modalidad conversacional, como apoyo en la configuración de Prometheus y Grafana (consultas PromQL y dashboards).
 
 ---
 
