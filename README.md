@@ -8,19 +8,7 @@ Repositorio: <https://github.com/edoturb/andysmotors-observabilidad-eft>
 
 ## Declaración de uso de Inteligencia Artificial
 
-Se declara que **sí** se utilizó IA.
-
-- **Herramienta:** Claude (Anthropic), modalidad conversacional.
-- **Propósito (lo más relevante):**
-  1. **Grafana y Prometheus:** apoyo en la configuración comentada de Prometheus, las consultas PromQL y el generador de los tres dashboards.
-  2. **AWS:** apoyo en los scripts de CloudWatch (logs, filtros métricos, alarma y SNS, dashboard unificado) y en el etiquetado y la auditoría de tags.
-
-  El despliegue en AWS Academy, la ejecución de la simulación, las capturas y la validación de las cifras las realicé yo.
-- **Prompts utilizados (resumidos y reformulados):**
-  1. «Analiza la pauta de la EFT y el post-mortem del docente, y propón un plan de trabajo que cubra cada indicador en orden.»
-  2. «Genera la configuración comentada de Prometheus y el generador de los tres dashboards de Grafana (Infraestructura, Negocio, Costos y Pérdidas), con unidades y umbrales alineados a los SLO del post-mortem.»
-  3. «Escribe los scripts de CloudWatch que conviertan los logs JSON del incidente en métricas personalizadas, con una alarma, notificación por SNS y un dashboard unificado.»
-  4. «Calcula la proyección financiera (costo anual de observabilidad frente a pérdidas evitables) con los datos del post-mortem y verifica que el informe cubra la pauta.»
+Se declara que **sí** se utilizó IA: **Claude (Anthropic)**, en modalidad conversacional, como apoyo en la configuración de Prometheus y Grafana (consultas PromQL y dashboards) y en los scripts de CloudWatch y el etiquetado en AWS. El despliegue en AWS Academy, la ejecución de la simulación, las capturas y la validación de las cifras las realicé yo.
 
 ---
 
