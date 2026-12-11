@@ -292,11 +292,7 @@ período 60 s, **umbral ≥ 3**, sin datos = *notBreaching*, acciones en *ALARM*
 ![Alarma en el gráfico](evidencias/estaticas/14-alarma-grafico.png)
 ![Correo SNS recibido](evidencias/estaticas/15-correo-sns-alarm.png)
 
-**Alarmas adicionales (preparadas).** Las otras tres métricas personalizadas y la ausencia de logs tienen su alarma definida en
-[`crear-alarmas-adicionales.sh`](finops/cloudwatch/crear-alarmas-adicionales.sh): `OportunidadesSinCliente` (≥ 3 en 60 s),
-`ErroresDependencias` (≥ 5 en 60 s), `PagosNoRegistrados` (≥ 3 en 60 s) y `AndysMotors-SinLogs` (menos de 1 evento de log en 5 min,
-con los datos ausentes tratados como incumplimiento). Se publican en el mismo tópico SNS. No se ejecutaron durante la simulación,
-por eso las capturas muestran solo la alarma principal; sus umbrales son iniciales y se recalibran con tráfico real.
+**Alarmas adicionales (validadas el 11-dic-2026).** Las otras tres métricas personalizadas, la ausencia de logs y el presupuesto de telemetría tienen su alarma definida en [`crear-alarmas-adicionales.sh`](finops/cloudwatch/crear-alarmas-adicionales.sh): `OportunidadesSinCliente` (≥ 3 en 60 s), `ErroresDependencias` (≥ 5 en 60 s), `PagosNoRegistrados` (≥ 3 en 60 s) y `AndysMotors-SinLogs` (menos de 1 evento de log en 5 min, con los datos ausentes tratados como incumplimiento). Se publican en el mismo tópico SNS. No se ejecutaron durante la simulación original; se validaron en una **ejecución complementaria del 11-dic-2026**, tras redesplegar la plataforma, y las seis alarmas recorrieron el ciclo OK → ALARMA → OK con su correo. La simulación sola no disparó tres de ellas (errores del proveedor ≈ 1 % bajo el umbral, `db_lenta` solo agrega latencia y los logs nunca se detuvieron), por lo que se provocaron con fallas controladas y acotadas. Horas, método y hallazgos: [`evidencias/ALARMAS-EJECUCION-2026-12-11.md`](evidencias/ALARMAS-EJECUCION-2026-12-11.md); capturas en [`evidencias/estaticas/ejecucion-2026-12-11/`](evidencias/estaticas/ejecucion-2026-12-11/). Los umbrales son iniciales y se recalibran con tráfico real. Las cifras oficiales del incidente (detección en 108 s) siguen siendo las de la ejecución original.
 
 **Justificación del umbral.** El éxito de negocio exigido es ≥ 99 % (SLA 98 %): una falla de agendamiento no tiene
 nivel tolerable, porque cada visita descartada es un cliente que cree tener una cita. Se usa *Sum ≥ 3 en 60 s*
@@ -396,7 +392,7 @@ crea 27 (USD 5,10): la primera crece con cada servidor nuevo y la segunda no ([`
 con umbral derivado de la estimación B de Pricing Calculator: 150 llamadas `PutMetricData` por período de 5 min = USD 0,0015, con margen ×10 →
 USD 0,015 ([`crear-alarma-sns.sh`](finops/alarma-presupuesto/crear-alarma-sns.sh) y [`derivacion-umbral.md`](finops/alarma-presupuesto/derivacion-umbral.md)).
 *Limitaciones:* esa alarma vigila llamadas a la API (una aproximación del gasto, no la factura); no se creó un presupuesto en AWS Budgets;
-y la alarma no se ejecutó durante esta evaluación, por lo que no hay captura de su disparo.
+y su disparo se validó en la ejecución complementaria del 11-dic-2026: 2500 llamadas `PutMetricData` en 21 s llevaron el costo estimado a USD 0,02686 (ALARMA 13:42:51 UTC, vuelta a OK 13:57:51 UTC, con sus correos; ver [`evidencias/ALARMAS-EJECUCION-2026-12-11.md`](evidencias/ALARMAS-EJECUCION-2026-12-11.md)).
 
 **Contraste con el gasto real.** La consola de facturación del laboratorio muestra un costo acumulado del mes de **USD 0,11**,
 un total previsto de USD 0,46 y un total del mes anterior de **USD 2,90** ([captura 40](evidencias/estaticas/40-billing-resumen-costos.png)).
